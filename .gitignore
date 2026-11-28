@@ -1,0 +1,14 @@
+# 1. Initialize a brand-new Git repository (no commit history from the original author)
+git init -b main
+
+# 2. Stage all your cleaned project files
+git add .
+
+# 3. Create your initial commit
+git commit -m "Initial commit: FloodWatch AI flood prediction and early warning system"
+
+# 4. Link to your new GitHub repository
+git remote add origin https://github.com/<your-username>/FloodWatch-Early-Warning-System.git
+
+# 5. Push to GitHub
+git push -u origin main
