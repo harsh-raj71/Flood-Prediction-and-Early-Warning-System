@@ -57,7 +57,7 @@ Six stations are configured in `backend/stations.json`: Ganga at Varanasi, Yamun
 1. **Flood threshold per station** = the 95th percentile of that river's historical discharge. High risk means discharge reaches 100% of it, and Medium means 75%.
 2. **LSTM:** inputs are the last 14 days of rain and discharge (scaled by the threshold) and the rain over the next 3 days. Output is the discharge 3 days ahead.
 3. **Random Forest:** inputs are the LSTM forecast, rain totals (3, 7 and 14 days back and 3 days ahead), current discharge and its recent change. Output is Low, Medium or High, with class weights to handle rare floods.
-4. **Evaluation:** chronological split (train before 2015, test from 2015 on) so the model never sees the future. `train.py` prints per-class metrics, PR-AUC for High risk, and a **persistence baseline** (risk from today's discharge) for comparison.
+4. `train.py` fits the models from the bundled historical CSVs and writes model files and thresholds to `backend/ml_models/`. This prototype does not provide an independent validation report or operationally validated warnings.
 
 Training uses actual later rainfall as a stand-in for a perfect rain forecast. The live system uses Open-Meteo's real forecast, which is less accurate.
 
@@ -66,85 +66,75 @@ Training uses actual later rainfall as a stand-in for a perfect rain forecast. T
 ```
 floodwatch/
 ├── docker-compose.yml
-├── .env.example               # template for email / SMS credentials
-├── backend/
-│   ├── stations.json          # station list (edit to add rivers)
-│   ├── download_data.py       # downloads real data to data/
-│   ├── train.py               # trains models, saves to ml_models/
-│   ├── requirements.txt
-│   ├── config/                # Django settings, URLs, Celery schedule
-│   └── flood/
-│       ├── models.py          # Station, Reading, Prediction, Alert, Subscriber
-│       ├── ml.py              # model loading and prediction
-│       ├── tasks.py           # daily job, alert delivery
-│       ├── views.py, urls.py, serializers.py   # REST API (incl. replay)
-│       └── management/commands/   # sync_data, send_test_alert
-└── frontend/
-    └── src/App.jsx            # dashboard
+├── package.json, index.html
+├── src/                       # React dashboard
+└── backend/
+    ├── stations.json
+    ├── requirements.txt
+    ├── download_data.py
+    ├── train.py
+    ├── config/                # Django settings, URLs, Celery schedule
+    └── flood/                 # API, models, prediction and management commands
 ```
 
 ## Getting started
 
 ### Prerequisites
 
-- **Python 3.11 to 3.13**
-- **Docker Desktop** (running)
+- **Python 3.11** (recommended for local development; TensorFlow support is required)
+- **Node.js 20 or newer**
+- **Docker Desktop** (optional, for the containerized setup)
 - An internet connection
 
-### 1. Create a Python environment and install packages
+### Run locally on Windows (without Docker)
 
-```bash
+The repository includes historical CSVs. You can use those for a local demo without downloading data or running PostgreSQL/Redis.
+
+In PowerShell, create the Python environment and train the models:
+
+```powershell
 cd backend
-python -m venv .venv
-# Windows (PowerShell):  .venv\Scripts\Activate.ps1
-# Windows (cmd):         .venv\Scripts\activate
-# Mac/Linux:             source .venv/bin/activate
+py -3.11 -m venv C:\floodwatch-venv
+C:\floodwatch-venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-### 2. Download the real data
-
-```bash
-python download_data.py
-```
-
-This creates `backend/data/*.csv` (a few minutes). If a station prints a warning about thin or odd data, move its `lat` / `lon` in `stations.json` onto the main river channel and run again.
-
-### 3. Train the models
-
-```bash
 python train.py
 ```
 
-Takes about 5 to 15 minutes. It saves `lstm.keras`, `rf.joblib` and `thresholds.json` to `backend/ml_models/`. Keep the printed metrics for your report.
+In the same terminal, start the API with SQLite and load the bundled data:
 
-### 4. Start the system
+```powershell
+$env:DB_ENGINE = "sqlite"
+python manage.py migrate
+python manage.py load_local_data
+python manage.py runserver
+```
 
-From the project root, with Docker Desktop running:
+In a second terminal, start the dashboard:
 
-```bash
-cd ..
+```powershell
+cd "C:\path\to\Flood-Prediction-and-Early-Warning-System-main"
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173. The included CSVs end in 2024, so this local demo displays historical data; use `sync_data` with internet access to retrieve recent data.
+
+### Run with Docker Compose
+
+Docker Desktop must be running. First follow the local setup above through `python train.py` to generate the model files. Then, from the project root:
+
+```powershell
 docker compose up --build
 ```
 
-Wait until the API log shows it is running on port 8000.
-
-### 5. Load stations and first predictions
-
-In a second terminal:
+After the API starts, load recent live data and predictions:
 
 ```bash
 docker compose exec api python manage.py sync_data
 ```
 
-### 6. Open the app
-
-| What | URL |
-|---|---|
-| Dashboard | http://localhost:5173 |
-| API | http://localhost:8000/api/stations/ |
-| Admin (optional) | http://localhost:8000/admin, after `docker compose exec api python manage.py createsuperuser` |
+The dashboard is at http://localhost:5173 and the API is at http://localhost:8000/api/stations/. To stop the containers, press Ctrl+C or run `docker compose down`.
 
 ## Configuring alerts
 

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Ganga at Varanasi",
+    "river": "Ganga",
+    "lat": 25.3176,
+    "lon": 83.0061,
+    "slug": "ganga_varanasi"
+  },
+  {
+    "name": "Yamuna at Delhi",
+    "river": "Yamuna",
+    "lat": 28.6139,
+    "lon": 77.2090,
+    "slug": "yamuna_delhi"
+  },
+  {
+    "name": "Brahmaputra at Guwahati",
+    "river": "Brahmaputra",
+    "lat": 26.1445,
+    "lon": 91.7362,
+    "slug": "brahmaputra_guwahati"
+  },
+  {
+    "name": "Godavari at Rajahmundry",
+    "river": "Godavari",
+    "lat": 17.0005,
+    "lon": 81.8040,
+    "slug": "godavari_rajahmundry"
+  },
+  {
+    "name": "Krishna at Vijayawada",
+    "river": "Krishna",
+    "lat": 16.5062,
+    "lon": 80.6480,
+    "slug": "krishna_vijayawada"
+  },
+  {
+    "name": "Mahanadi at Cuttack",
+    "river": "Mahanadi",
+    "lat": 20.4625,
+    "lon": 85.8828,
+    "slug": "mahanadi_cuttack"
+  }
+]

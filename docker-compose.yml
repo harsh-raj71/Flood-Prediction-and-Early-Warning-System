@@ -2,6 +2,7 @@ x-backend: &backend
   build: ./backend
   restart: on-failure
   environment: &env
+    DB_ENGINE: postgres
     POSTGRES_HOST: db
     REDIS_URL: redis://redis:6379/0
     EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
@@ -38,7 +39,7 @@ services:
   frontend:
     image: node:20
     working_dir: /app
-    volumes: ["./frontend:/app"]
-    command: sh -c "npm install && npm run dev -- --host"
+    volumes: [".:/app"]
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
     ports: ["5173:5173"]
 volumes: {pgdata: {}}

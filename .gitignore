@@ -1,14 +1,42 @@
-# 1. Initialize a brand-new Git repository (no commit history from the original author)
-git init -b main
+# Environment & Secrets (NEVER commit your Gmail/Twilio credentials)
+.env
+.env.*
+!.env.example
 
-# 2. Stage all your cleaned project files
-git add .
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.Python
+pip-log.txt
 
-# 3. Create your initial commit
-git commit -m "Initial commit: FloodWatch AI flood prediction and early warning system"
+# Django & Celery
+*.sqlite3
+db.sqlite3
+celerybeat-schedule
+celerybeat-schedule.*
+*.log
+staticfiles/
+media/
 
-# 4. Link to your new GitHub repository
-git remote add origin https://github.com/<your-username>/FloodWatch-Early-Warning-System.git
+# Node / React / Vite (Frontend)
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
 
-# 5. Push to GitHub
-git push -u origin main
+# IDEs & OS Junk
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Optional: Uncomment below if you don't want to push large datasets/models to GitHub
+# backend/data/*.csv
+# backend/ml_models/*.keras
+# backend/ml_models/*.joblib
